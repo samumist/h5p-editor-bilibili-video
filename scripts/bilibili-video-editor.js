@@ -27,29 +27,6 @@
     return typeof url === 'string' && BILIBILI_RE.test(url);
   }
 
-  // B站 BVID checksum pre-validation. BVIDs are 12 chars (BV + 10) using a
-  // fixed 58-char alphabet with a position-dependent transformation. This
-  // catches typos and obvious fakes without a network round-trip; the server
-  // still has the authoritative check. (Algorithm constants may need updating
-  // if Bilibili changes the format — same maintenance burden as the server's
-  // WBI sign.)
-  var BV_TABLE = 'fZodR9XQDSUm21yCkr6zBqiveYah8bt4xsWpHnJE7jL5VG3guMTKNPAwcF';
-  var BV_TR = [11, 10, 4, 6, 8, 1, 9, 0, 7, 2, 5, 3];
-  var BV_XOR = 23442827791879;
-  var BV_MAX = 1 << 51;
-
-  function isValidBVID(bvid) {
-    if (typeof bvid !== 'string' || bvid.length !== 12) return false;
-    var r = 0;
-    for (var i = 0; i < 12; i++) {
-      var idx = BV_TABLE.indexOf(bvid[BV_TR[i]]);
-      if (idx < 0) return false;
-      r = r * 58 + idx;
-    }
-    var aid = (r - BV_XOR) ^ BV_MAX;
-    return aid > 0 && aid < 1e12;
-  }
-
   function getEditorContext() {
     // The editor URL is /edit/<library>/<folder>. The download endpoint
     // mirrors that path with /bilibili appended.
@@ -72,19 +49,6 @@
     if (self.$uploading) {
       self.$uploading.remove();
       self.$uploading = null;
-    }
-
-    // BVID checksum pre-validation. av ids and unrecognised URL shapes
-    // fall through to the server, which has the authoritative check.
-    var bvidMatch = url.match(/\/video\/(BV[A-Za-z0-9]+)/i);
-    if (bvidMatch && !isValidBVID(bvidMatch[1])) {
-      self.$errors.append(H5PEditor.createError(
-        H5PEditor.t('H5PEditor.BilibiliVideo', 'downloadFailed')
-      ));
-      if (typeof self.closeDialog === 'function') {
-        self.closeDialog();
-      }
-      return;
     }
 
     // Throbber + clear errors (mirrors ns.AV upload flow)
