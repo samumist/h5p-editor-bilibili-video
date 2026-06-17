@@ -1,0 +1,18 @@
+{
+  "title": "Bilibili Video Downloader (Editor Widget)",
+  "description": "Patches the H5P editor's video widget so users can paste a Bilibili URL and have the video downloaded as a local MP4 via the host's /edit/:library/:folder/bilibili endpoint.",
+  "license": "MIT",
+  "author": "Sam Xu",
+  "machineName": "H5PEditor.BilibiliVideo",
+  "majorVersion": 1,
+  "minorVersion": 0,
+  "patchVersion": 0,
+  "runnable": 0,
+  "coreApi": {
+    "majorVersion": 1,
+    "minorVersion": 27
+  },
+  "preloadedJs": [
+    { "path": "scripts/bilibili-video-editor.js" }
+  ]
+}
